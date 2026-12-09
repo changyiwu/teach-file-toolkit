@@ -45,6 +45,8 @@ teach-file-toolkit/
 ├─ AGENTS.md                              # 本檔：專案藍圖
 ├─ handoff.md                             # 交接檔（每次收工必更新）
 ├─ .agents/  .gitignore                    # 環境不在 repo 內，見 ~/.local/share/file-toolkit/.venv
+├─ _work/                                 # 工作檔（不進 git）：每個任務一個 <日期_主題>/ 子資料夾
+├─ output/                                # 成品（不進 git）
 ```
 
 ## 同步層級（本專案初始化至第 3 層級）
@@ -90,6 +92,7 @@ teach-file-toolkit/
 - **PowerShell 一律 pwsh 7**，三支腳本開頭都有 `$IsWindows` 的 guard；`.ps1` 一律 UTF-8 無 BOM。所有文件裡的執行指令都寫 `pwsh -NoProfile -ExecutionPolicy Bypass -File ...`，**不要寫 `powershell.exe`**；Agent 的權限機制擋下 `-ExecutionPolicy Bypass` 時，改在 pwsh 裡直接 `& "<腳本路徑>"` 執行（執行原則允許本機腳本時可跑，2026-10-27 實測），`SKILL.md` 第 1 節有寫這個備案
 - 共用環境是既有環境就重用（3.12 以上即可），不要因為版本不是 3.12 就叫使用者刪掉——那是技能正在用的同一份
 - **產出一律放 `output/`**：本專案產生的檔案或資料夾（成品、匯出、報表、生成圖、渲染等）預設放專案根目錄的 `output/`，不另開 `outputs/`、`exports/`、`generated/`、`out/` 之類的資料夾，方便找；`output/` 不進 git。部署工具指定的建置目錄（`dist/`、`build/`）不在此限
+- **工作檔一律放 `_work/<日期_主題>/`**：處理任務時寫的腳本與中間產物（裁切圖、預覽圖、測試檔、轉檔草稿）放 `_work/` 底下，一個任務一個子資料夾，以開工日期加主題命名（例如 `_work/2026-10-15_七上數學第一次評量簡報/`）。**不要在根目錄另開 `_work_1006`、`_test`、`tmp` 之類的資料夾**，也不要把散檔丟在根目錄。`_work/` 由 `.gitignore` 的 `_*` 排除；裡面的東西都可以重做，使用者要清空間時整個子資料夾刪掉即可
 
 ## 安全邊界
 

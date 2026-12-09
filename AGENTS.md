@@ -16,7 +16,7 @@
 - [x] 階段二：納入 `docx2pdf`、`ocrmypdf`、`pypdfium2`，核心清單由 10 項擴充為 13 項
 - [x] 階段三：安裝腳本加上 Word 檢查、自動裝 Tesseract＋繁中模型（固定版本 SHA-256）
 - [x] 階段四：`verify_core.py` 補上 Word 轉 PDF 與圖片型 PDF OCR 實測
-- [x] 階段五：把檔案處理能力包裝成 `skill/`（SKILL.md＋環境腳本＋五份 recipe），16 段 recipe 程式碼實測通過
+- [x] 階段五：把檔案處理能力包裝成 `skill/`（2026-12-09 移到 `skills/file-toolkit/`）（SKILL.md＋環境腳本＋五份 recipe），16 段 recipe 程式碼實測通過
 - [x] 階段六：PDF 抽文字與轉圖改用 `pypdfium2`，讓技能在開啟 Smart App Control 的電腦也能完整運作（`CORE_OK: 12/12`）
 - [x] 階段七：把 `Python範例.md`、`教學檔案處理_工具列表.md`、`AGENT_SETUP_教學檔案處理工具包.md`（連同 `make_pdf.py` 與工具列表 PDF）裡「PDF 轉圖用 PyMuPDF」的敘述同步改為 `pypdfium2`
 - [x] 階段八：`install_windows.ps1` 改建共用環境（與技能同一份；2026-10-28 由 `%LOCALAPPDATA%` 改放 `~/.local/share/file-toolkit/.venv`，不再建在雲端同步的 repo 內）；`Python範例.md` 與 `教學檔案處理_工具列表.md` 合併為單一清單，移除 `make_pdf.py` 與工具列表 PDF
@@ -30,17 +30,18 @@
 teach-file-toolkit/
 ├─ README.md                              # 專案用途與初學者使用方式
 ├─ AGENT_SETUP_教學檔案處理工具包.md        # 交給 AI Agent 的安裝與安全指引
-├─ install_windows.ps1                    # Windows 入口：串接 skill/scripts 兩支腳本＋Word 檢查＋驗證
+├─ install_windows.ps1                    # Windows 入口：串接 skills/file-toolkit/scripts 兩支腳本＋Word 檢查＋驗證
 ├─ requirements-core.txt                  # 核心 Python 相依套件（固定版本）
 ├─ verify_core.py                         # 核心套件匯入與檔案處理煙霧測試
 ├─ 教學檔案處理_工具列表.md                 # 工具清單唯一來源（痛點／套件／一句話＋安裝與選裝）
-├─ skill/                                 # 打包成 Agent 技能的原始檔（安裝名：file-toolkit）
-│  ├─ SKILL.md                            # 技能主檔：判斷任務→備環境→讀 recipe→執行驗收
-│  ├─ scripts/ensure_env.ps1              # 尋找或建立含 12 核心套件的 Python 環境
-│  ├─ scripts/ensure_ocr.ps1              # 安裝設定 Tesseract＋繁中模型（OCR 任務前執行）
-│  ├─ scripts/requirements-core.txt       # 技能自帶的核心套件清單（與根目錄同版本）
-│  ├─ scripts/overrides-win-arm64.txt     # 只給原生 Windows ARM64 環境的 uv overrides（固定 cryptography、排除 uharfbuzz）
-│  └─ references/                         # word／excel／pptx／pdf／misc 五份實測 recipe
+├─ skills/
+│  └─ file-toolkit/                       # 打包成 Agent 技能的原始檔（資料夾名 ＝ 安裝名；全域技能正本一律放 skills/）
+│     ├─ SKILL.md                         # 技能主檔：判斷任務→備環境→讀 recipe→執行驗收
+│     ├─ scripts/ensure_env.ps1           # 尋找或建立含 12 核心套件的 Python 環境
+│     ├─ scripts/ensure_ocr.ps1           # 安裝設定 Tesseract＋繁中模型（OCR 任務前執行）
+│     ├─ scripts/requirements-core.txt    # 技能自帶的核心套件清單（與根目錄同版本）
+│     ├─ scripts/overrides-win-arm64.txt  # 只給原生 Windows ARM64 環境的 uv overrides（固定 cryptography、排除 uharfbuzz）
+│     └─ references/                      # word／excel／pptx／pdf／misc 五份實測 recipe
 ├─ AGENTS.md                              # 本檔：專案藍圖
 ├─ handoff.md                             # 交接檔（每次收工必更新）
 ├─ .agents/  .gitignore                    # 環境不在 repo 內，見 ~/.local/share/file-toolkit/.venv
@@ -78,14 +79,14 @@ teach-file-toolkit/
 - 工具清單只有 `教學檔案處理_工具列表.md` 一份，不要再另外複製一份工具地圖或產生 PDF 版
 - PDF 抽文字與轉圖一律用 `pypdfium2`，程式碼與說明文件都不要再出現「用 PyMuPDF／`import fitz`」的敘述；也不要把 `PyMuPDF` 加回 `requirements-core.txt`
 - `pandas`、`pdfplumber`、`xlsxwriter` 是核心套件的間接相依（`markitdown[xlsx]`、`markitdown[pdf]`、`python-pptx`），文件一律寫「已隨核心安裝」，不要再列為選裝
-- 環境建置邏輯只寫在 `skill/scripts/ensure_env.ps1`＋`ensure_ocr.ps1`；`install_windows.ps1` 只負責串接、Word 檢查與驗證，**不要再把安裝邏輯複製回去**
-- 根目錄與 `skill/scripts/` 各有一份 `requirements-core.txt`（技能拷出 repo 也要能用），兩份必須逐位元組相同，`install_windows.ps1` 會檢查
-- Python 環境一律建在 repo 外的共用位置 `~/.local/share/file-toolkit/.venv`（兩個平台同一個位置），`install_windows.ps1` 透過 `skill/scripts/ensure_env.ps1` 用同一份；**不要在 repo 內建 `.venv`**（repo 在雲端同步資料夾，而 venv 會寫死 base Python 的絕對路徑，換電腦就壞）
+- 環境建置邏輯只寫在 `skills/file-toolkit/scripts/ensure_env.ps1`＋`ensure_ocr.ps1`；`install_windows.ps1` 只負責串接、Word 檢查與驗證，**不要再把安裝邏輯複製回去**
+- 根目錄與 `skills/file-toolkit/scripts/` 各有一份 `requirements-core.txt`（技能拷出 repo 也要能用），兩份必須逐位元組相同，`install_windows.ps1` 會檢查
+- Python 環境一律建在 repo 外的共用位置 `~/.local/share/file-toolkit/.venv`（兩個平台同一個位置），`install_windows.ps1` 透過 `skills/file-toolkit/scripts/ensure_env.ps1` 用同一份；**不要在 repo 內建 `.venv`**（repo 在雲端同步資料夾，而 venv 會寫死 base Python 的絕對路徑，換電腦就壞）
 - **Windows 上本專案要給其他程式看的東西都不要放 `%LOCALAPPDATA%`／`%APPDATA%`**：Claude 桌面版是 MSIX 套件，從它裡面寫進 AppData 的東西會被轉到 `Packages\Claude_*\LocalCache`，檔案總管、終端機、其他 Agent 都看不到。共用環境、繁中 OCR 模型（`~/.local/share/file-toolkit/tessdata`）、uv 下載的 base Python（`ensure_env.ps1` 沒設 `UV_PYTHON_INSTALL_DIR` 時會指到 `~/.local/share/uv/python`）一律放 `~/.local/share` 底下。驗證「其他程式看不看得到」不能在 Claude 裡直接 `Test-Path`（看到的是合併後的視圖），要從套件外起行程，例如 `Invoke-CimMethod Win32_Process -MethodName Create` 開一個 pwsh 把結果寫到 `C:\Users\<使用者>\` 底下再讀
 - **共用環境依平台分三條路**（邏輯只在 `ensure_env.ps1`）：Windows x64 → x64 Python；macOS Apple Silicon → 原生 arm64（`cpython-3.12-macos-aarch64-none`）；**Windows on ARM（RTX Spark、Snapdragon）→ 先建原生 ARM64（`cpython-3.12-windows-aarch64-none`），裝不起來或實測被 SAC 擋就刪掉改建 x64（`cpython-3.12-windows-x86_64-none`，靠 Prism 模擬）**。判斷被擋靠 `ensure_env.ps1` 的 `$CoreCheck`：它實際畫圖、存 PDF、渲染 PDF 頁、載入 COM，**不要把它縮回只 `import`**（被擋的 `.pyd` 多半是延遲載入的）。既有環境不論架構都重用。ARM 電腦要重試原生 ARM64 時用 `ensure_env.ps1 -RetryNative`：它把 x64 環境改名成 `.venv-x64-backup` 暫放，原生通過才刪 x64，沒通過就改名還原（中途被打斷，下次執行會自動還原）。**不要叫使用者手動刪共用環境來重試**
-- 原生 Windows ARM64 缺 wheel 的套件用 `skill/scripts/overrides-win-arm64.txt` 處理（`cryptography==46.0.3` 是最後一版有 win_arm64 wheel 的、排除 `uharfbuzz`），只在直譯器的 `sysconfig.get_platform()` 是 `win-arm64` 時才傳給 uv。**不要改寫成 `requirements-core.txt` 裡的 `platform_machine` 標記**：x64 Python 在 Prism 下也回報 `ARM64`，x64 環境會一起被套用
+- 原生 Windows ARM64 缺 wheel 的套件用 `skills/file-toolkit/scripts/overrides-win-arm64.txt` 處理（`cryptography==46.0.3` 是最後一版有 win_arm64 wheel 的、排除 `uharfbuzz`），只在直譯器的 `sysconfig.get_platform()` 是 `win-arm64` 時才傳給 uv。**不要改寫成 `requirements-core.txt` 裡的 `platform_machine` 標記**：x64 Python 在 Prism 下也回報 `ARM64`，x64 環境會一起被套用
 - 因為原生 ARM64 環境沒有 `uharfbuzz`，`ocrmypdf.ocr()` 三個平台一律加 `pdf_renderer="sandwich"`（`verify_core.py` 與 `references/pdf.md` D3 都是）；`ocrmypdf` 不要降回 17.12 以前（舊版硬性需要沒有 win_arm64 wheel 的 `pi-heif`）
-- **`install_windows.ps1` 是 Windows 專屬**（winget、Program Files 偵測），已列入 `.platform-ok`。macOS 的環境建置走 `skill/scripts/ensure_env.ps1` ＋ `ensure_ocr.ps1`，那兩支是跨平台的；跨平台約定見 `agent-project-flow/platform.md`
+- **`install_windows.ps1` 是 Windows 專屬**（winget、Program Files 偵測），已列入 `.platform-ok`。macOS 的環境建置走 `skills/file-toolkit/scripts/ensure_env.ps1` ＋ `ensure_ocr.ps1`，那兩支是跨平台的；跨平台約定見 `agent-project-flow/platform.md`
 - **PowerShell 一律 pwsh 7**，三支腳本開頭都有 `$IsWindows` 的 guard；`.ps1` 一律 UTF-8 無 BOM。所有文件裡的執行指令都寫 `pwsh -NoProfile -ExecutionPolicy Bypass -File ...`，**不要寫 `powershell.exe`**；Agent 的權限機制擋下 `-ExecutionPolicy Bypass` 時，改在 pwsh 裡直接 `& "<腳本路徑>"` 執行（執行原則允許本機腳本時可跑，2026-10-27 實測），`SKILL.md` 第 1 節有寫這個備案
 - 共用環境是既有環境就重用（3.12 以上即可），不要因為版本不是 3.12 就叫使用者刪掉——那是技能正在用的同一份
 - **產出一律放 `output/`**：本專案產生的檔案或資料夾（成品、匯出、報表、生成圖、渲染等）預設放專案根目錄的 `output/`，不另開 `outputs/`、`exports/`、`generated/`、`out/` 之類的資料夾，方便找；`output/` 不進 git。部署工具指定的建置目錄（`dist/`、`build/`）不在此限

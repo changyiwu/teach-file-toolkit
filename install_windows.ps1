@@ -19,11 +19,11 @@ $OutputEncoding = [Console]::OutputEncoding
 $env:PYTHONUTF8 = '1'
 
 if (-not $IsWindows) {
-    throw 'install_windows.ps1 is Windows only. On macOS run skill/scripts/ensure_env.ps1 and skill/scripts/ensure_ocr.ps1, then verify_core.py.'
+    throw 'install_windows.ps1 is Windows only. On macOS run skills/file-toolkit/scripts/ensure_env.ps1 and skills/file-toolkit/scripts/ensure_ocr.ps1, then verify_core.py.'
 }
 
 $RepoRoot = Split-Path -Parent $PSCommandPath
-$ScriptsDir = Join-Path $RepoRoot 'skill' 'scripts'
+$ScriptsDir = Join-Path $RepoRoot 'skills' 'file-toolkit' 'scripts'
 $EnsureEnvPath = Join-Path $ScriptsDir 'ensure_env.ps1'
 $EnsureOcrPath = Join-Path $ScriptsDir 'ensure_ocr.ps1'
 $RequirementsPath = Join-Path $ScriptsDir 'requirements-core.txt'
@@ -39,7 +39,7 @@ foreach ($path in @($EnsureEnvPath, $EnsureOcrPath, $RequirementsPath, $RootRequ
 # The root copy is what readers of the repo see; the skill installs from its own copy so it still
 # works once copied out of the repo. A silent drift between the two would install the wrong list.
 if ((Get-FileHash -LiteralPath $RootRequirementsPath).Hash -ne (Get-FileHash -LiteralPath $RequirementsPath).Hash) {
-    throw "requirements-core.txt differs from skill/scripts/requirements-core.txt. Make the two files identical and run this script again."
+    throw "requirements-core.txt differs from skills/file-toolkit/scripts/requirements-core.txt. Make the two files identical and run this script again."
 }
 
 function Find-Word {
@@ -69,7 +69,7 @@ function Find-Word {
     return $null
 }
 
-Write-Host '[1/4] Preparing the shared Python environment (skill/scripts/ensure_env.ps1)...'
+Write-Host '[1/4] Preparing the shared Python environment (skills/file-toolkit/scripts/ensure_env.ps1)...'
 # ensure_env.ps1 picks the architecture (x64, native ARM64 with x64 fallback) and, with -Sync, also
 # brings a reused environment back in line with the pinned list. This installer is the "repair"
 # entry point, so always sync. It prints progress with Write-Host and the interpreter path last.
@@ -87,7 +87,7 @@ if (-not $WordPath) {
 }
 Write-Host "Microsoft Word: $WordPath"
 
-Write-Host '[3/4] Preparing Tesseract OCR and the Traditional Chinese model (skill/scripts/ensure_ocr.ps1)...'
+Write-Host '[3/4] Preparing Tesseract OCR and the Traditional Chinese model (skills/file-toolkit/scripts/ensure_ocr.ps1)...'
 # ensure_ocr.ps1 sets TESSDATA_PREFIX for this process too, so verify_core.py below can see it.
 & $EnsureOcrPath
 

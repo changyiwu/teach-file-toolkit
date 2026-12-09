@@ -94,7 +94,7 @@ def verify_external_tools() -> Path:
     tesseract = find_tesseract()
     if tesseract is None:
         hint = ("brew install tesseract tesseract-lang ghostscript"
-                if sys.platform == "darwin" else "跑 skill/scripts/ensure_ocr.ps1")
+                if sys.platform == "darwin" else "跑 skills/file-toolkit/scripts/ensure_ocr.ps1")
         raise RuntimeError(f"core OCRmyPDF workflow 需要 Tesseract OCR：{hint}")
 
     result = subprocess.run(

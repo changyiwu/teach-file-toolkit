@@ -8,10 +8,10 @@
 |------|------|
 | [`教學檔案處理_工具列表.md`](教學檔案處理_工具列表.md) | 工具地圖：痛點／套件／一句話，加上安裝與選裝說明 |
 | [`AGENT_SETUP_教學檔案處理工具包.md`](AGENT_SETUP_教學檔案處理工具包.md) | 給 AI Agent 讀的安全安裝指南 |
-| [`install_windows.ps1`](install_windows.ps1) | **Windows 專屬**的核心工具自動安裝與驗證腳本（macOS 走 `skill/scripts/` 底下那兩支） |
+| [`install_windows.ps1`](install_windows.ps1) | **Windows 專屬**的核心工具自動安裝與驗證腳本（macOS 走 `skills/file-toolkit/scripts/` 底下那兩支） |
 | [`requirements-core.txt`](requirements-core.txt) | 已篩選的核心 Python 套件清單 |
 | [`verify_core.py`](verify_core.py) | 核心套件匯入與檔案處理煙霧測試 |
-| [`skill/`](skill/) | 把上述能力打包成的 Agent 技能（`SKILL.md`＋環境腳本＋五份 recipe） |
+| [`skills/file-toolkit/`](skills/file-toolkit/) | 把上述能力打包成的 Agent 技能（`SKILL.md`＋環境腳本＋五份 recipe） |
 
 ## 🚀 安裝核心工具
 
@@ -32,7 +32,7 @@ Agent 會以 Python 3.12 建立共用環境（與技能同一份，不建在這�
 Windows on ARM 退回 x64 之後，過一陣子（Smart App Control 的信譽會隨時間累積）可以重試原生 ARM64。沒通過的話，原本的 x64 環境會原封不動留著：
 
 ```powershell
-pwsh -NoProfile -ExecutionPolicy Bypass -File skill/scripts/ensure_env.ps1 -RetryNative
+pwsh -NoProfile -ExecutionPolicy Bypass -File skills/file-toolkit/scripts/ensure_env.ps1 -RetryNative
 ```
 
 共用環境兩個平台放在同一個位置 `~/.local/share/file-toolkit/.venv`（Windows 即 `%USERPROFILE%\.local\share\file-toolkit\.venv`）；系統工具 Windows 用 WinGet、macOS 用 Homebrew 安裝。
@@ -46,18 +46,18 @@ pwsh -NoProfile -ExecutionPolicy Bypass -File "./install_windows.ps1"
 
 ```powershell
 # macOS（install_windows.ps1 是 Windows 專屬，mac 走這兩支跨平台腳本）
-pwsh -File skill/scripts/ensure_env.ps1
-pwsh -File skill/scripts/ensure_ocr.ps1
+pwsh -File skills/file-toolkit/scripts/ensure_env.ps1
+pwsh -File skills/file-toolkit/scripts/ensure_ocr.ps1
 ```
 
 > - 兩個平台都要用 PowerShell 7（`pwsh`），不要用 Windows 內建的 `powershell.exe`（5.1 會把腳本裡的中文讀成亂碼）。Windows 用 `winget install Microsoft.PowerShell`、macOS 用 `brew install --cask powershell` 安裝。
-> - `install_windows.ps1` 只是把 `skill/scripts/` 那兩支串起來再加上驗證，所以兩個平台裝出來的環境是同一套清單。
+> - `install_windows.ps1` 只是把 `skills/file-toolkit/scripts/` 那兩支串起來再加上驗證，所以兩個平台裝出來的環境是同一套清單。
 > - Word 轉 PDF 兩個平台都可用：`docx2pdf` 在 Windows 走 COM、在 macOS 走 AppleScript，**兩邊都要求裝桌面版 Word**。
 > - Claude Code、Codex App、Antigravity、OpenCode 在 Windows 原生模式與 macOS 都可使用。若 OpenCode 跑在 WSL，需在 WSL 另建 Linux Python 環境，不能共用 Windows 的 venv。
 
 ## 🤖 當成 Agent 技能使用
 
-[`skill/`](skill/) 把這些能力包成一個可安裝的技能（安裝名 `file-toolkit`）。安裝後，直接對 Agent 說
+[`skills/file-toolkit/`](skills/file-toolkit/) 把這些能力包成一個可安裝的技能（安裝名 `file-toolkit`）。安裝後，直接對 Agent 說
 「把這些 PDF 合併」「用這份名單套印獎狀」「這份掃描 PDF 做 OCR」，它會自己備好環境、挑對寫法並輸出到 `output/`。
 
 - 技能會自動尋找可用環境：`FILE_TOOLKIT_PYTHON` → 專案 `.venv` → 共用環境 `~/.local/share/file-toolkit/.venv`（都沒有就用 `uv` 建立）

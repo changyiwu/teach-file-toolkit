@@ -29,15 +29,6 @@ build/
 _*
 *.log
 
-# 其他工作檔（誤放在此資料夾，不納入公開版本）
-115*
-build_115_cap_ppt.py
-cap_examination.html
-gwjh_*
-page13_q2.png
-page_dict_dump.txt
-雙向細目表_*.docx
-
 # 交接檔含真實電腦名與本機路徑，只走雲端硬碟同步，不進公開 repo
 handoff.md
 

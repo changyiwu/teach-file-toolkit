@@ -10,7 +10,7 @@
 
 <!-- 目前無固定時程 -->
 
-## 目標與路線圖
+## 待辦
 
 - [x] 階段一：核心工具清單、安裝腳本 `install_windows.ps1` 與煙霧測試 `verify_core.py` 成形
 - [x] 階段二：納入 `docx2pdf`、`ocrmypdf`、`pypdfium2`，核心清單由 10 項擴充為 13 項
@@ -49,14 +49,6 @@ teach-file-toolkit/
 ├─ output/                                # 成品（不進 git）
 ```
 
-## 同步層級（本專案初始化至第 3 層級）
-
-| 層級 | 平台 | 位置 | 讀取時機 |
-|------|------|------|---------|
-| L1 | 本地（GDrive） | `AGENTS.md`＋`handoff.md` | 每個 session |
-| L2 | GitHub | https://github.com/changyiwu/teach-file-toolkit （公開，預設分支 `main`） | 指定時 |
-| L3 | Obsidian | `teach-file-toolkit/專案工作流程.md` | 有需要時 |
-
 ## 三個檔案的職責（依「時效性」分家，不是依「詳細程度」）
 
 | 檔案 | 時效 | 寫入方式 | 放什麼 |
@@ -71,6 +63,7 @@ teach-file-toolkit/
 
 ## 工作約定
 
+- 同步：GitHub `changyiwu/teach-file-toolkit`（公開）；Obsidian 筆記 `teach-file-toolkit/專案工作流程.md`。
 - 任何 Agent、任何電腦：**開工先讀 `handoff.md`，收工必更新 `handoff.md`**
 - 修改共用檔案前先讀最新內容，避免覆蓋其他 Agent 的變更
 - 所有回應與文件使用繁體中文

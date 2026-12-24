@@ -33,7 +33,7 @@ $ArmOverridesPath = Join-Path $ScriptRoot 'overrides-win-arm64.txt'
 # Same place on both platforms. Not %LOCALAPPDATA% on Windows: the Claude desktop app is an MSIX
 # package, and AppData writes made from inside it land in its private
 # Packages\Claude_*\LocalCache folder, invisible to Explorer, terminals and other agents
-# (2026-10-28, LT-YI-RS). Not ~/Library/Application Support on macOS: no spaces in the path,
+# (2026-10-28). Not ~/Library/Application Support on macOS: no spaces in the path,
 # which keeps quoting simple for every tool that receives this interpreter path.
 $SharedVenv = Join-Path $HOME '.local' 'share' 'file-toolkit' '.venv'
 if ($IsWindows) {
@@ -50,7 +50,7 @@ if ($IsWindows) {
 }
 
 # Importing is not enough: Smart App Control blocks individual native modules (.pyd) that load
-# lazily, e.g. matplotlib's Agg backend on a native ARM64 build (2026-10-28, LT-YI-RS). So actually
+# lazily, e.g. matplotlib's Agg backend on a native ARM64 build (2026-10-28). So actually
 # draw a chart, contour, save PDF, render a PDF page and load COM, the way the recipes do.
 # Single quotes only, so the code survives native argument passing on every pwsh 7 version.
 $CoreCheck = @'
@@ -155,7 +155,7 @@ function Repair-VenvLauncher {
         }
         Write-Host 'The environment launcher cannot run (Smart App Control). Rebuilding it with the base Python...'
         # --without-pip: uv environments have no pip, and ensurepip itself can fail here
-        # (2026-10-28, LT-YI-RS x64 Python), which would sink an otherwise good repair.
+        # (2026-10-28, x64 Python on Windows on ARM), which would sink an otherwise good repair.
         & $candidate -m venv --without-pip $VenvPath
         if ($LASTEXITCODE -eq 0 -and (Test-PythonRuns -PythonPath $PythonPath)) {
             Write-Host 'Launcher rebuilt; the installed packages were kept.'
@@ -370,7 +370,7 @@ if ($IsWindows -and $IsArmHost) {
         $Failure = New-SharedEnv -UvPath $UvPath -PythonRequest $WinArmRequest
         if ($Failure) {
             # Native ARM64 wheels are downloaded far less, so Smart App Control often has no
-            # reputation for their DLLs yet (2026-10-28, LT-YI-RS: 28 of 152 modules blocked).
+            # reputation for their DLLs yet (2026-10-28: 28 of 152 modules blocked).
             Write-Host "Native ARM64 environment is not usable: $Failure"
             Write-Host 'Falling back to x64 Python under Prism emulation...'
             if (Test-Path -LiteralPath $SharedVenv) {

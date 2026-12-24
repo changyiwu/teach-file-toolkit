@@ -3,7 +3,7 @@
 套件：`pypdf`（合併拆分）、`pypdfium2`（抽文字與轉圖）、`reportlab`（生成頁面）、`ocrmypdf`＋Tesseract（OCR）
 
 > 抽文字與轉圖一律用 `pypdfium2`，**不要另外裝 PyMuPDF（`import fitz`）**：它已移出核心，
-> 有些 Windows 11 開了 Smart App Control，PyMuPDF 的原生 DLL `_mupdf.pyd` 會被永久封鎖
+> 有些 Windows 11 開了 Smart App Control，PyMuPDF 的原生 DLL `_mupdf.pyd` 可能被封鎖
 > （`應用程式控制原則已封鎖此檔案`），而共用環境裡的 `pypdfium2` 不受影響。`pypdfium2` 的 `scale` 以 72 dpi 為 1.0，所以 `scale = dpi / 72`。
 >
 > **一定要用 `ensure_env.ps1` 印出的直譯器**：Windows on ARM 的共用環境可能是原生 ARM64，也可能是 x64，看 `ensure_env.ps1` 實測哪個沒被 Smart App Control 擋；

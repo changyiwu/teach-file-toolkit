@@ -1,7 +1,7 @@
 # 🤖 Agent 安裝指南：教學檔案處理「核心工具包」
 
 > **這份檔案是寫給 AI Agent 讀的。**
-> 適用於 Windows 上的 Claude Code、ChatGPT 的 Codex App、Google Antigravity、OpenCode。
+> 適用於 Windows 與 macOS 上的 Claude Code、ChatGPT 的 Codex App、Google Antigravity、OpenCode。
 > 預設只安裝已篩選過的核心工具；進階工具一律不自動安裝。
 
 ---
@@ -22,7 +22,7 @@
 ## 🚀 核心安裝（預設只做這段）
 
 在本 repo 根目錄執行。所有腳本都要用 PowerShell 7 的 `pwsh`，**不要用 Windows 內建的 `powershell.exe`（5.1）**——
-5.1 會把腳本裡的中文讀成亂碼而解析失敗。電腦沒有 `pwsh` 時先裝：`winget install Microsoft.PowerShell`。
+5.1 會把腳本裡的中文讀成亂碼而解析失敗。電腦沒有 `pwsh` 時先裝：Windows 用 `winget install Microsoft.PowerShell`，macOS 用 `brew install --cask powershell`。
 
 **兩個平台的入口不同**：
 
@@ -73,14 +73,15 @@ pwsh -File skills/file-toolkit/scripts/ensure_ocr.ps1      # brew 安裝 tessera
 | `pypdfium2` | PDF 抽文字、轉圖片；同時是 OCRmyPDF 的核心轉圖引擎 |
 
 > 重要修正：只裝裸的 `markitdown` 不會啟用所有文件格式。
-> 本工具包改裝 `pdf,docx,pptx,xlsx` 四組官方 extras，才符合影片示範用途。
+> 本工具包改裝 `pdf,docx,pptx,xlsx` 四組官方 extras，這四種格式才轉得動。
 
 > 這 12 項還會順便帶進 `pandas`（`markitdown[xlsx]`）、`pdfplumber`（`markitdown[pdf]`）、`xlsxwriter`（`python-pptx`），
 > 三者都**不必另外安裝**。
 
 > ⚠️ **PDF 抽文字與轉圖一律用 `pypdfium2`，不要另外裝 `PyMuPDF`（`import fitz`）。**
-> 部分 Windows 11 預設開啟 Smart App Control，會永久封鎖它的原生 DLL `_mupdf.pyd`
+> 部分 Windows 11 預設開啟 Smart App Control，可能封鎖它的原生 DLL `_mupdf.pyd`
 > （`import fitz` → `No module named 'mupdf'`），而 `pypdfium2` 不受影響，所以 PyMuPDF 已移出核心清單。
+> 換算：`pypdfium2` 的 `scale` 以 72 dpi 為 1.0，所以 `scale = dpi / 72`。
 > 也不要建議使用者關閉 Smart App Control（它一旦關閉就無法再開啟，必須重設 Windows）。
 
 ---
@@ -90,7 +91,6 @@ pwsh -File skills/file-toolkit/scripts/ensure_ocr.ps1      # brew 安裝 tessera
 | 套件 | 為什麼不是核心 |
 |------|----------------|
 | `docxcompose` | 只有「合併多份 Word」才需要。 |
-| `PyMuPDF` | 抽文字與轉圖已由 `pypdfium2` 負責；部分 Windows 11 的 Smart App Control 會封鎖它的原生 DLL。 |
 | `pdf2image` | 需另裝 Poppler；PDF 轉圖可先用 `pypdfium2`。 |
 | `pywin32` | `docx2pdf` 會自動帶入；只有直接撰寫 Office COM 自動化時才需另外操作。 |
 | `yt-dlp` | 只有下載影音時需要，合併影音通常還要 ffmpeg。 |
@@ -102,15 +102,15 @@ pwsh -File skills/file-toolkit/scripts/ensure_ocr.ps1      # brew 安裝 tessera
 
 ## ⚙️ 核心前置與選用系統工具
 
-| 系統工具 | 狀態 | 重要限制 |
-|----------|------|----------|
+| 系統工具 | 狀態 | 重要限制與安裝 |
+|----------|------|----------------|
 | Tesseract OCR | **核心；腳本自動安裝** | 同時設定英文、方向與繁中 `chi_tra` 語言資料。 |
-| Microsoft Word | **核心前置；不自動安裝** | `docx2pdf` 需要有授權的桌面版 Word；沒有時核心驗證會停止並回報。 |
-| Ghostscript | 選用 | OCRmyPDF 17 的基本 OCR 可用 `pypdfium2`；部分 PDF/A 流程才需要。 |
-| Poppler | 使用 `pdf2image` | 核心包已用 `pypdfium2` 轉圖，可先不裝。 |
-| ffmpeg | 影音下載、轉檔、合併 | 文件處理不需要。 |
+| Microsoft Word | **核心前置；不自動安裝** | `docx2pdf` 在 Windows 與 macOS 都需要有授權的桌面版 Word（不支援 LibreOffice）；沒有時核心驗證會停止並回報。 |
+| Ghostscript | 選用 | OCRmyPDF 17 的基本 OCR 可用 `pypdfium2`；部分 PDF/A 流程才需要。Windows 的官方安裝程式可能要手動執行並用管理員權限。 |
+| Poppler | 選用；`pdf2image` 才需要 | 核心包已用 `pypdfium2` 轉圖，可先不裝。`winget install oschwartz10612.Poppler` |
+| ffmpeg | 選用；影音下載、轉檔、合併 | 文件處理不需要。`winget install Gyan.FFmpeg`；Windows on ARM 先試 `winget install BtbN.FFmpeg.GPL.9.0 --architecture arm64`，`ffmpeg -version` 被 Smart App Control 擋或崩潰（`0xC0000005`）就改裝 `Gyan.FFmpeg`。RTX Spark（N1X）一定會崩潰，直接裝 `Gyan.FFmpeg`。 |
 
-核心腳本只會自動安裝 Tesseract；不要因此安裝 Ghostscript、Poppler、ffmpeg 或 Microsoft Office。這些工具仍需使用者明確點名並核准。
+核心腳本只會自動安裝 Tesseract；不要因此安裝 Ghostscript、Poppler、ffmpeg 或 Microsoft Office。這些工具仍需使用者明確點名並核准。裝完會修改 PATH 的系統工具後，要重開終端機或重啟 Agent。
 
 ---
 

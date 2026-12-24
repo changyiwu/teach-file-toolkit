@@ -6,8 +6,8 @@
 
 | 檔案 | 說明 |
 |------|------|
-| [`教學檔案處理_工具列表.md`](教學檔案處理_工具列表.md) | 工具地圖：痛點／套件／一句話，加上安裝與選裝說明 |
-| [`AGENT_SETUP_教學檔案處理工具包.md`](AGENT_SETUP_教學檔案處理工具包.md) | 給 AI Agent 讀的安全安裝指南 |
+| [`教學檔案處理_工具列表.md`](教學檔案處理_工具列表.md) | 工具地圖：痛點／套件／可以直接複製給 Agent 的一句話 |
+| [`AGENT_SETUP_教學檔案處理工具包.md`](AGENT_SETUP_教學檔案處理工具包.md) | 給 AI Agent 讀的安裝指南：核心清單、選裝套件、系統工具都在這份 |
 | [`install_windows.ps1`](install_windows.ps1) | **Windows 專屬**的核心工具自動安裝與驗證腳本（macOS 走 `skills/file-toolkit/scripts/` 底下那兩支） |
 | [`requirements-core.txt`](requirements-core.txt) | 已篩選的核心 Python 套件清單 |
 | [`verify_core.py`](verify_core.py) | 核心套件匯入與檔案處理煙霧測試 |
